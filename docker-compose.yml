@@ -1,0 +1,68 @@
+version: '3.9'
+services:
+  mongodb:
+    image: mongo:7
+    container_name: qc-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  user-service:
+    build: ./services/user-service
+    container_name: user-service
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=quick_commerce
+      - USERS_COLLECTION=users
+      - JWT_SECRET=supersecretkey
+      - HARDCODED_OTP=1234
+    ports:
+      - "8001:8000"
+    depends_on:
+      - mongodb
+
+  catalog-service:
+    build: ./services/catalog-service
+    container_name: catalog-service
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=quick_commerce
+      - PRODUCTS_COLLECTION=products
+    ports:
+      - "8002:8000"
+    depends_on:
+      - mongodb
+
+  cart-order-service:
+    build: ./services/cart-order-service
+    container_name: cart-order-service
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=quick_commerce
+      - CART_COLLECTION=cart_items
+      - ORDERS_COLLECTION=orders
+      - JWT_SECRET=supersecretkey
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+      - DELIVERY_SERVICE_URL=http://delivery-service:8000
+    ports:
+      - "8003:8000"
+    depends_on:
+      - mongodb
+      - catalog-service
+      - delivery-service
+
+  delivery-service:
+    build: ./services/delivery-service
+    container_name: delivery-service
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=quick_commerce
+      - DELIVERY_COLLECTION=delivery_status
+    ports:
+      - "8004:8000"
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo-data:

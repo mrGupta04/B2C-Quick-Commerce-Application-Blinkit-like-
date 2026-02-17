@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart-order-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cart-order-service
+  template:
+    metadata:
+      labels:
+        app: cart-order-service
+    spec:
+      containers:
+        - name: cart-order-service
+          image: cart-order-service:latest
+          imagePullPolicy: Never
+          env:
+            - name: MONGO_URI
+              value: mongodb://mongodb:27017
+            - name: MONGO_DB
+              value: quick_commerce
+            - name: CART_COLLECTION
+              value: cart_items
+            - name: ORDERS_COLLECTION
+              value: orders
+            - name: JWT_SECRET
+              value: supersecretkey
+            - name: CATALOG_SERVICE_URL
+              value: http://catalog-service:8000
+            - name: DELIVERY_SERVICE_URL
+              value: http://delivery-service:8000
+          ports:
+            - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-order-service
+spec:
+  selector:
+    app: cart-order-service
+  ports:
+    - port: 8000
+      targetPort: 8000

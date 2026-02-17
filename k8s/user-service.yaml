@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: user-service
+          image: user-service:latest
+          imagePullPolicy: Never
+          env:
+            - name: MONGO_URI
+              value: mongodb://mongodb:27017
+            - name: MONGO_DB
+              value: quick_commerce
+            - name: USERS_COLLECTION
+              value: users
+            - name: JWT_SECRET
+              value: supersecretkey
+            - name: HARDCODED_OTP
+              value: "1234"
+          ports:
+            - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+spec:
+  selector:
+    app: user-service
+  ports:
+    - port: 8000
+      targetPort: 8000
